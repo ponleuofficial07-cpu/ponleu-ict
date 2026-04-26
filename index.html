@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponleu ICT - មជ្ឈមណ្ឌលបច្ចេកវិទ្យាព័ត៌មានកម្ពុជា</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">Ponleu <span>ICT</span></div>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">ទំព័រដើម</a></li>
+                <li><a href="designer.html">អ្នករចនា</a></li>
+                <li><a href="programs.html">កម្មវិធី</a></li>
+                <li><a href="sharing.html">ចែករំលែក</a></li>
+                <li><a href="about.html">អំពីយើង</a></li>
+                <li id="authLink"><a href="login.html"><i class="fas fa-user"></i> ចូលប្រព័ន្ធ</a></li>
+                <li class="user-menu" id="userMenu" style="display:none;">
+                    <a href="#"><i class="fas fa-user-circle"></i> <span id="userName"></span> <i class="fas fa-chevron-down"></i></a>
+                    <div class="user-dropdown">
+                        <a href="profile.html"><i class="fas fa-id-card"></i> ប្រវត្តិរូប</a>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a>
+                    </div>
+                </li>
+                <li id="adminLink" style="display:none;"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Admin</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>ស្វាគមន៍មកកាន់ Ponleu ICT</h1>
+        <p>មជ្ឈមណ្ឌលបណ្តុះបណ្តាល និងចែករំលែកចំណេះដឹងផ្នែកបច្ចេកវិទ្យាព័ត៌មាន និងទំនាក់ទំនងប្រកបដោយគុណភាពខ្ពស់</p>
+    </section>
+
+    <div class="container">
+        <section>
+            <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-graduation-cap" style="color: var(--primary);"></i> 
+                កម្មវិធីថ្មីៗ
+            </h2>
+            <div class="grid" id="recentPrograms"></div>
+        </section>
+        
+        <section style="margin-top: 3rem;">
+            <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-share-alt" style="color: var(--warning);"></i> 
+                អត្ថបទចែករំលែក
+            </h2>
+            <div class="grid" id="recentShares"></div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ponleu ICT. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">បំពាក់ដោយបច្ចេកវិទ្យាទំនើបសម្រាប់យុវជនកម្ពុជា</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('navLinks').classList.toggle('show');
+        }
+        
+        function loadHomeContent() {
+            const programs = DB.getPostsByType('programs').slice(0, 3);
+            const shares = DB.getPostsByType('sharing').slice(0, 3);
+            
+            const programsHtml = programs.map(post => `
+                <div class="card">
+                    ${post.image ? `<img src="${post.image}" class="card-img" alt="${post.title}">` : 
+                        `<div style="background:linear-gradient(135deg,var(--primary),var(--secondary)); height:220px; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-laptop-code" style="font-size:3rem; color:white;"></i>
+                        </div>`}
+                    <div class="card-content">
+                        <h3 class="card-title">${escapeHtml(post.title)}</h3>
+                        <div class="card-date"><i class="far fa-calendar-alt"></i> ${formatDate(post.date)}</div>
+                        <p class="card-text">${escapeHtml(post.excerpt.substring(0, 120))}...</p>
+                        <a href="programs.html" style="color:var(--primary); text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:0.25rem; margin-top:1rem;">
+                            អានបន្ថែម <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+            
+            const sharesHtml = shares.map(post => `
+                <div class="card">
+                    ${post.image ? `<img src="${post.image}" class="card-img" alt="${post.title}">` : 
+                        `<div style="background:linear-gradient(135deg,var(--warning),var(--accent-dark)); height:220px; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-share-alt" style="font-size:3rem; color:white;"></i>
+                        </div>`}
+                    <div class="card-content">
+                        <h3 class="card-title">${escapeHtml(post.title)}</h3>
+                        <div class="card-date"><i class="far fa-calendar-alt"></i> ${formatDate(post.date)}</div>
+                        <p class="card-text">${escapeHtml(post.excerpt.substring(0, 120))}...</p>
+                        <a href="sharing.html" style="color:var(--primary); text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:0.25rem; margin-top:1rem;">
+                            អានបន្ថែម <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('recentPrograms').innerHTML = programsHtml || '<p>មិនទាន់មានកម្មវិធីនៅឡើយទេ</p>';
+            document.getElementById('recentShares').innerHTML = sharesHtml || '<p>មិនទាន់មានអត្ថបទចែករំលែកនៅឡើយទេ</p>';
+        }
+        
+        loadHomeContent();
+        updateNavigation();
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>គ្រប់គ្រងអត្ថបទ - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h3>Ponleu <span style="color:var(--accent);">ICT</span></h3><p style="font-size:0.8rem;">Admin Panel</p></div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="posts.html" class="active"><i class="fas fa-newspaper"></i> គ្រប់គ្រងអត្ថបទ</a></li>
+                <li><a href="comments.html"><i class="fas fa-comments"></i> គ្រប់គ្រងមតិ</a></li>
+                <li><a href="images.html"><i class="fas fa-images"></i> គ្រប់គ្រងរូបភាព</a></li>
+                <li><a href="users.html"><i class="fas fa-users"></i> គ្រប់គ្រងអ្នកប្រើ</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+                <h1><i class="fas fa-newspaper"></i> គ្រប់គ្រងអត្ថបទ</h1>
+                <button class="btn btn-primary" onclick="openPostModal()"><i class="fas fa-plus"></i> បន្ថែមថ្មី</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-content" style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>ចំណងជើង</th><th>ប្រភេទ</th><th>កាលបរិច្ឆេទ</th><th>ទស្សនា</th><th>ស្ថានភាព</th><th>សកម្មភាព</th></tr>
+                        </thead>
+                        <tbody id="postsList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Modal -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <h3 id="postModalTitle">បន្ថែមអត្ថបទថ្មី</h3>
+            <input type="hidden" id="editPostId">
+            <div class="form-group">
+                <select id="postType" class="form-select">
+                    <option value="programs">កម្មវិធី</option>
+                    <option value="sharing">ចែករំលែក</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <input type="text" id="postTitle" class="form-input" placeholder="ចំណងជើង">
+            </div>
+            <div class="form-group">
+                <input type="text" id="postExcerpt" class="form-input" placeholder="សង្ខេប (excerpt)">
+            </div>
+            <div class="form-group">
+                <textarea id="postContent" class="form-textarea" rows="6" placeholder="ខ្លឹមសារពេញលេញ"></textarea>
+            </div>
+            <div class="form-group">
+                <input type="text" id="postImage" class="form-input" placeholder="URL រូបភាព (ស្រេចចិត្ត)">
+            </div>
+            <div class="form-group">
+                <select id="postStatus" class="form-select">
+                    <option value="published">បោះពុម្ព</option>
+                    <option value="draft">សេចក្តីព្រាង</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="savePost()"><i class="fas fa-save"></i> រក្សាទុក</button>
+                <button class="btn btn-outline" onclick="closePostModal()">បោះបង់</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireAdmin()) throw new Error('Unauthorized');
+        
+        function loadPosts() {
+            const posts = DB.getPosts().sort((a,b) => new Date(b.date) - new Date(a.date));
+            const tbody = document.getElementById('postsList');
+            tbody.innerHTML = posts.map(post => `
+                <tr>
+                    <td><strong>${escapeHtml(post.title)}</strong></td>
+                    <td><span class="badge badge-info">${post.type === 'programs' ? 'កម្មវិធី' : 'ចែករំលែក'}</span></td>
+                    <td>${post.date}</td>
+                    <td>${post.views || 0}</td>
+                    <td><span class="badge ${post.status === 'published' ? 'badge-success' : 'badge-warning'}">${post.status === 'published' ? 'បានបោះពុម្ព' : 'សេចក្តីព្រាង'}</span></td>
+                    <td>
+                        <button class="btn btn-warning" style="padding:0.3rem 0.8rem; margin-right:0.5rem;" onclick='editPost(${JSON.stringify(post).replace(/'/g, "&#39;")})'>
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-danger" style="padding:0.3rem 0.8rem;" onclick="deletePost(${post.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function openPostModal(post = null) {
+            document.getElementById('postModal').style.display = 'flex';
+            if (post) {
+                document.getElementById('postModalTitle').innerText = 'កែប្រែអត្ថបទ';
+                document.getElementById('editPostId').value = post.id;
+                document.getElementById('postType').value = post.type;
+                document.getElementById('postTitle').value = post.title;
+                document.getElementById('postExcerpt').value = post.excerpt;
+                document.getElementById('postContent').value = post.content;
+                document.getElementById('postImage').value = post.image || '';
+                document.getElementById('postStatus').value = post.status;
+            } else {
+                document.getElementById('postModalTitle').innerText = 'បន្ថែមអត្ថបទថ្មី';
+                document.getElementById('editPostId').value = '';
+                document.getElementById('postType').value = 'programs';
+                document.getElementById('postTitle').value = '';
+                document.getElementById('postExcerpt').value = '';
+                document.getElementById('postContent').value = '';
+                document.getElementById('postImage').value = '';
+                document.getElementById('postStatus').value = 'published';
+            }
+        }
+        
+        function closePostModal() {
+            document.getElementById('postModal').style.display = 'none';
+        }
+        
+        function savePost() {
+            const id = document.getElementById('editPostId').value;
+            const user = DB.getCurrentUser();
+            const postData = {
+                type: document.getElementById('postType').value,
+                title: document.getElementById('postTitle').value,
+                excerpt: document.getElementById('postExcerpt').value,
+                content: document.getElementById('postContent').value,
+                image: document.getElementById('postImage').value,
+                status: document.getElementById('postStatus').value,
+                authorId: user.id
+            };
+            
+            if (!postData.title || !postData.excerpt || !postData.content) {
+                showToast('សូមបំពេញព័ត៌មានទាំងអស់', 'error');
+                return;
+            }
+            
+            if (id) {
+                DB.updatePost(parseInt(id), postData);
+                showToast('បានកែប្រែអត្ថបទដោយជោគជ័យ');
+            } else {
+                DB.createPost(postData);
+                showToast('បានបន្ថែមអត្ថបទថ្មីដោយជោគជ័យ');
+            }
+            closePostModal();
+            loadPosts();
+        }
+        
+        function editPost(post) {
+            openPostModal(post);
+        }
+        
+        function deletePost(id) {
+            if (confirm('តើអ្នកពិតជាចង់លុបអត្ថបទនេះមែនទេ?')) {
+                DB.deletePost(id);
+                showToast('បានលុបអត្ថបទដោយជោគជ័យ');
+                loadPosts();
+            }
+        }
+        
+        loadPosts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>អ្នករចនា - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">Ponleu <span>ICT</span></div>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">ទំព័រដើម</a></li>
+                <li><a href="designer.html">អ្នករចនា</a></li>
+                <li><a href="programs.html">កម្មវិធី</a></li>
+                <li><a href="sharing.html">ចែករំលែក</a></li>
+                <li><a href="about.html">អំពីយើង</a></li>
+                <li id="authLink"><a href="login.html"><i class="fas fa-user"></i> ចូលប្រព័ន្ធ</a></li>
+                <li class="user-menu" id="userMenu" style="display:none;">
+                    <a href="#"><i class="fas fa-user-circle"></i> <span id="userName"></span> <i class="fas fa-chevron-down"></i></a>
+                    <div class="user-dropdown">
+                        <a href="profile.html"><i class="fas fa-id-card"></i> ប្រវត្តិរូប</a>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a>
+                    </div>
+                </li>
+                <li id="adminLink" style="display:none;"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Admin</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem;"><i class="fas fa-users"></i> ក្រុមការងាររចនា</h1>
+        
+        <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+            <div class="card" style="text-align:center;">
+                <div style="background:linear-gradient(135deg,var(--primary),var(--secondary)); height:200px; display:flex; align-items:center; justify-content:center;">
+                    <i class="fas fa-user-circle" style="font-size:5rem; color:white;"></i>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">លោក សុខ វិចិត្រ</h3>
+                    <p style="color:var(--warning); font-weight:600;">នាយកប្រតិបត្តិ & ស្ថាបត្យករប្រព័ន្ធ</p>
+                    <p style="margin-top:0.5rem;">បទពិសោធន៍ 10+ ឆ្នាំក្នុងវិស័យ ICT</p>
+                </div>
+            </div>
+            
+            <div class="card" style="text-align:center;">
+                <div style="background:linear-gradient(135deg,#f59e0b,#ef4444); height:200px; display:flex; align-items:center; justify-content:center;">
+                    <i class="fas fa-laptop-code" style="font-size:5rem; color:white;"></i>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">កញ្ញា ចាន់ សុភាព</h3>
+                    <p style="color:var(--warning); font-weight:600;">ប្រធានផ្នែកបណ្តុះបណ្តាល</p>
+                    <p>អ្នកជំនាញផ្នែក UI/UX និង Web Development</p>
+                </div>
+            </div>
+            
+            <div class="card" style="text-align:center;">
+                <div style="background:linear-gradient(135deg,#10b981,#059669); height:200px; display:flex; align-items:center; justify-content:center;">
+                    <i class="fas fa-chart-line" style="font-size:5rem; color:white;"></i>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">លោក ម៉ែន សុខា</h3>
+                    <p style="color:var(--warning); font-weight:600;">អ្នកប្រឹក្សាយោបល់ Digital Marketing</p>
+                    <p>ជំនាញ SEO, Social Media, Google Ads</p>
+                </div>
+            </div>
+            
+            <div class="card" style="text-align:center;">
+                <div style="background:linear-gradient(135deg,#8b5cf6,#6d28d9); height:200px; display:flex; align-items:center; justify-content:center;">
+                    <i class="fas fa-database" style="font-size:5rem; color:white;"></i>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">លោក សេង វិចិត្រ</h3>
+                    <p style="color:var(--warning); font-weight:600;">ប្រធានផ្នែកបច្ចេកទេស</p>
+                    <p>ជំនាញ Database, Cloud, Cybersecurity</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ponleu ICT. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function toggleMobileMenu() { document.getElementById('navLinks').classList.toggle('show'); }
+        
+        updateNavigation();
+    </script>
+</body>
+</html>

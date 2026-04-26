@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>គ្រប់គ្រងរូបភាព - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h3>Ponleu <span style="color:var(--accent);">ICT</span></h3><p style="font-size:0.8rem;">Admin Panel</p></div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="posts.html"><i class="fas fa-newspaper"></i> គ្រប់គ្រងអត្ថបទ</a></li>
+                <li><a href="comments.html"><i class="fas fa-comments"></i> គ្រប់គ្រងមតិ</a></li>
+                <li><a href="images.html" class="active"><i class="fas fa-images"></i> គ្រប់គ្រងរូបភាព</a></li>
+                <li><a href="users.html"><i class="fas fa-users"></i> គ្រប់គ្រងអ្នកប្រើ</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h1><i class="fas fa-images"></i> គ្រប់គ្រងរូបភាព</h1>
+            
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-content">
+                    <h3><i class="fas fa-upload"></i> បង្ហោះរូបភាពថ្មី</h3>
+                    <div class="form-group">
+                        <input type="file" id="imageUpload" accept="image/*" style="margin:1rem 0; display:block;">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="imageName" class="form-input" placeholder="ឈ្មោះរូបភាព (ស្រេចចិត្ត)">
+                    </div>
+                    <button class="btn btn-primary" onclick="uploadImage()"><i class="fas fa-upload"></i> បង្ហោះ</button>
+                    <p style="font-size:0.7rem; color:var(--gray-500); margin-top:0.5rem;">
+                        <i class="fas fa-info-circle"></i> * រូបភាពនឹងត្រូវបានរក្សាទុកជា Base64 (កំណត់ទំហំ~5MB)
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-content">
+                    <h3><i class="fas fa-images"></i> បណ្ណាល័យរូបភាព</h3>
+                    <div class="grid" id="imagesGallery" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireAdmin()) throw new Error('Unauthorized');
+        
+        function loadImages() {
+            const images = DB.getImages().sort((a,b) => new Date(b.date) - new Date(a.date));
+            const gallery = document.getElementById('imagesGallery');
+            
+            if (images.length === 0) {
+                gallery.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:var(--gray-500); padding:2rem;">មិនទាន់មានរូបភាពនៅឡើយទេ</p>';
+                return;
+            }
+            
+            gallery.innerHTML = images.map(img => `
+                <div class="card">
+                    <img src="${img.data}" style="width:100%; height:150px; object-fit:cover;">
+                    <div class="card-content">
+                        <p style="font-weight:600;">${escapeHtml(img.name || 'គ្មានឈ្មោះ')}</p>
+                        <p style="font-size:0.7rem; color:var(--gray-500);">${formatDateTime(img.date)}</p>
+                        <button class="btn btn-outline" style="width:100%; margin-bottom:0.5rem;" onclick="copyToClipboard('${img.data}')">
+                            <i class="fas fa-copy"></i> ចម្លង URL
+                        </button>
+                        <button class="btn btn-danger" style="width:100%;" onclick="deleteImage(${img.id})">
+                            <i class="fas fa-trash"></i> លុប
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function uploadImage() {
+            const fileInput = document.getElementById('imageUpload');
+            const imageName = document.getElementById('imageName').value;
+            
+            if (!fileInput.files || !fileInput.files[0]) {
+                showToast('សូមជ្រើសរើសរូបភាព', 'error');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            if (!file.type.startsWith('image/')) {
+                showToast('សូមជ្រើសរើសឯកសាររូបភាពប៉ុណ្ណោះ', 'error');
+                return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('រូបភាពមានទំហំធំពេក (អតិបរមា 5MB)', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                DB.saveImage({
+                    name: imageName || file.name,
+                    data: e.target.result
+                });
+                showToast('បានបង្ហោះរូបភាពដោយជោគជ័យ');
+                document.getElementById('imageUpload').value = '';
+                document.getElementById('imageName').value = '';
+                loadImages();
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            showToast('បានចម្លង URL រូបភាពទៅក្ដារតម្បៀតខ្ទាស់');
+        }
+        
+        function deleteImage(id) {
+            if (confirm('តើអ្នកពិតជាចង់លុបរូបភាពនេះមែនទេ?')) {
+                DB.deleteImage(id);
+                showToast('បានលុបរូបភាពដោយជោគជ័យ');
+                loadImages();
+            }
+        }
+        
+        loadImages();
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធី - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">Ponleu <span>ICT</span></div>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">ទំព័រដើម</a></li>
+                <li><a href="designer.html">អ្នករចនា</a></li>
+                <li><a href="programs.html">កម្មវិធី</a></li>
+                <li><a href="sharing.html">ចែករំលែក</a></li>
+                <li><a href="about.html">អំពីយើង</a></li>
+                <li id="authLink"><a href="login.html"><i class="fas fa-user"></i> ចូលប្រព័ន្ធ</a></li>
+                <li class="user-menu" id="userMenu" style="display:none;">
+                    <a href="#"><i class="fas fa-user-circle"></i> <span id="userName"></span> <i class="fas fa-chevron-down"></i></a>
+                    <div class="user-dropdown">
+                        <a href="profile.html"><i class="fas fa-id-card"></i> ប្រវត្តិរូប</a>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a>
+                    </div>
+                </li>
+                <li id="adminLink" style="display:none;"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Admin</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem;"><i class="fas fa-graduation-cap"></i> កម្មវិធីបណ្តុះបណ្តាល</h1>
+        <div class="grid" id="programsList"></div>
+    </div>
+
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle"></h3>
+            <p id="modalContent" style="line-height:1.8;"></p>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="closeModal()">បិទ</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ponleu ICT. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function toggleMobileMenu() { document.getElementById('navLinks').classList.toggle('show'); }
+        
+        function openModal(post) {
+            document.getElementById('modalTitle').innerText = post.title;
+            document.getElementById('modalContent').innerHTML = post.content;
+            document.getElementById('postModal').style.display = 'flex';
+            DB.incrementPostViews(post.id);
+        }
+        
+        function closeModal() { document.getElementById('postModal').style.display = 'none'; }
+        
+        function loadPrograms() {
+            const programs = DB.getPostsByType('programs');
+            const container = document.getElementById('programsList');
+            
+            if (programs.length === 0) {
+                container.innerHTML = '<p style="text-align:center;">មិនទាន់មានកម្មវិធីនៅឡើយទេ</p>';
+                return;
+            }
+            
+            container.innerHTML = programs.map(post => `
+                <div class="card">
+                    ${post.image ? `<img src="${post.image}" class="card-img" alt="${post.title}">` : 
+                        `<div style="background:linear-gradient(135deg,var(--primary),var(--secondary)); height:220px; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-laptop-code" style="font-size:3rem; color:white;"></i>
+                        </div>`}
+                    <div class="card-content">
+                        <h3 class="card-title">${escapeHtml(post.title)}</h3>
+                        <div class="card-date"><i class="far fa-calendar-alt"></i> ${formatDate(post.date)}</div>
+                        <p class="card-text">${escapeHtml(post.excerpt)}</p>
+                        <button class="btn btn-primary" onclick='openModal(${JSON.stringify(post).replace(/'/g, "&#39;")})'>
+                            <i class="fas fa-book-open"></i> អានបន្ថែម
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        loadPrograms();
+        updateNavigation();
+    </script>
+</body>
+</html>

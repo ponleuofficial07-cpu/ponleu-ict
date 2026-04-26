@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>គ្រប់គ្រងអ្នកប្រើ - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h3>Ponleu <span style="color:var(--accent);">ICT</span></h3><p style="font-size:0.8rem;">Admin Panel</p></div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="posts.html"><i class="fas fa-newspaper"></i> គ្រប់គ្រងអត្ថបទ</a></li>
+                <li><a href="comments.html"><i class="fas fa-comments"></i> គ្រប់គ្រងមតិ</a></li>
+                <li><a href="images.html"><i class="fas fa-images"></i> គ្រប់គ្រងរូបភាព</a></li>
+                <li><a href="users.html" class="active"><i class="fas fa-users"></i> គ្រប់គ្រងអ្នកប្រើ</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h1><i class="fas fa-users"></i> គ្រប់គ្រងអ្នកប្រើប្រាស់</h1>
+            
+            <div class="card">
+                <div class="card-content" style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>ID</th><th>ឈ្មោះ</th><th>អ៊ីមែល</th><th>តួនាទី</th><th>កាលបរិច្ឆេទចូលរួម</th><th>ស្ថានភាព</th><th>សកម្មភាព</th></tr>
+                        </thead>
+                        <tbody id="usersList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <h3 id="userModalTitle">កែប្រែអ្នកប្រើ</h3>
+            <input type="hidden" id="editUserId">
+            <div class="form-group">
+                <input type="text" id="userName" class="form-input" placeholder="ឈ្មោះ">
+            </div>
+            <div class="form-group">
+                <select id="userRole" class="form-select">
+                    <option value="user">អ្នកប្រើប្រាស់</option>
+                    <option value="admin">អ្នកគ្រប់គ្រង</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <select id="userStatus" class="form-select">
+                    <option value="active">សកម្ម</option>
+                    <option value="inactive">បិទ</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="updateUser()"><i class="fas fa-save"></i> រក្សាទុក</button>
+                <button class="btn btn-outline" onclick="closeUserModal()">បោះបង់</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireAdmin()) throw new Error('Unauthorized');
+        
+        function loadUsers() {
+            const users = DB.getUsers();
+            const currentUser = DB.getCurrentUser();
+            const tbody = document.getElementById('usersList');
+            
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td><strong>${escapeHtml(user.name)}</strong></td>
+                    <td>${escapeHtml(user.email)}</td>
+                    <td><span class="badge ${user.role === 'admin' ? 'badge-warning' : 'badge-info'}">${user.role === 'admin' ? 'អ្នកគ្រប់គ្រង' : 'អ្នកប្រើ'}</span></td>
+                    <td>${formatDate(user.createdAt)}</td>
+                    <td><span class="badge ${user.status === 'active' ? 'badge-success' : 'badge-danger'}">${user.status === 'active' ? 'សកម្ម' : 'បិទ'}</span></td>
+                    <td>
+                        ${user.id !== currentUser.id ? 
+                            `<button class="btn btn-warning" style="padding:0.3rem 0.8rem; margin-right:0.5rem;" onclick="openUserModal(${user.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger" style="padding:0.3rem 0.8rem;" onclick="deleteUser(${user.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>` : 
+                            '<span style="color:var(--gray-500);">អ្នកបច្ចុប្បន្ន</span>'
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        let currentEditUserId = null;
+        
+        function openUserModal(userId) {
+            const user = DB.getUserById(userId);
+            if (!user) return;
+            
+            currentEditUserId = userId;
+            document.getElementById('userModalTitle').innerText = `កែប្រែ: ${user.name}`;
+            document.getElementById('editUserId').value = userId;
+            document.getElementById('userName').value = user.name;
+            document.getElementById('userRole').value = user.role;
+            document.getElementById('userStatus').value = user.status;
+            document.getElementById('userModal').style.display = 'flex';
+        }
+        
+        function closeUserModal() {
+            document.getElementById('userModal').style.display = 'none';
+            currentEditUserId = null;
+        }
+        
+        function updateUser() {
+            const updates = {
+                name: document.getElementById('userName').value,
+                role: document.getElementById('userRole').value,
+                status: document.getElementById('userStatus').value
+            };
+            
+            DB.updateUser(currentEditUserId, updates);
+            showToast('បានកែប្រែអ្នកប្រើដោយជោគជ័យ');
+            closeUserModal();
+            loadUsers();
+        }
+        
+        function deleteUser(id) {
+            const user = DB.getUserById(id);
+            if (user.role === 'admin') {
+                const adminCount = DB.getUsers().filter(u => u.role === 'admin').length;
+                if (adminCount <= 1) {
+                    showToast('មិនអាចលុបអ្នកគ្រប់គ្រងចុងក្រោយបានទេ', 'error');
+                    return;
+                }
+            }
+            
+            if (confirm(`តើអ្នកពិតជាចង់លុបអ្នកប្រើ "${user.name}" មែនទេ?`)) {
+                DB.deleteUser(id);
+                showToast('បានលុបអ្នកប្រើដោយជោគជ័យ');
+                loadUsers();
+            }
+        }
+        
+        loadUsers();
+    </script>
+</body>
+</html>

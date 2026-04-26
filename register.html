@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ចុះឈ្មោះ - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-logo">Ponleu <span>ICT</span></div>
+            <h2><i class="fas fa-user-plus"></i> ចុះឈ្មោះប្រើប្រាស់</h2>
+            
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">ឈ្មោះពេញ</label>
+                    <input type="text" id="regName" class="form-input" placeholder="ឧទាហរណ៍: សុខ សុខា" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">អ៊ីមែល</label>
+                    <input type="email" id="regEmail" class="form-input" placeholder="ឧទាហរណ៍: example@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ពាក្យសម្ងាត់</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="យ៉ាងហោចណាស់ ៦ តួអក្សរ" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">បញ្ជាក់ពាក្យសម្ងាត់</label>
+                    <input type="password" id="regConfirmPassword" class="form-input" placeholder="បញ្ចូលពាក្យសម្ងាត់ម្តងទៀត" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width:100%;">
+                    <i class="fas fa-user-plus"></i> ចុះឈ្មោះ
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>មានគណនីរួចហើយ? <a href="login.html" style="color:var(--primary); text-decoration:none; font-weight:600;">ចូលប្រព័ន្ធ</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            if (register(name, email, password, confirmPassword)) {
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+            }
+        }
+        
+        // Redirect if already logged in
+        if (DB.isLoggedIn()) {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

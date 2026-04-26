@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ចែករំលែក - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">Ponleu <span>ICT</span></div>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">ទំព័រដើម</a></li>
+                <li><a href="designer.html">អ្នករចនា</a></li>
+                <li><a href="programs.html">កម្មវិធី</a></li>
+                <li><a href="sharing.html">ចែករំលែក</a></li>
+                <li><a href="about.html">អំពីយើង</a></li>
+                <li id="authLink"><a href="login.html"><i class="fas fa-user"></i> ចូលប្រព័ន្ធ</a></li>
+                <li class="user-menu" id="userMenu" style="display:none;">
+                    <a href="#"><i class="fas fa-user-circle"></i> <span id="userName"></span> <i class="fas fa-chevron-down"></i></a>
+                    <div class="user-dropdown">
+                        <a href="profile.html"><i class="fas fa-id-card"></i> ប្រវត្តិរូប</a>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a>
+                    </div>
+                </li>
+                <li id="adminLink" style="display:none;"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Admin</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem;"><i class="fas fa-share-alt"></i> វេទិកាចែករំលែកចំណេះដឹង</h1>
+        <div class="grid" id="sharingList"></div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div id="commentModal" class="modal">
+        <div class="modal-content">
+            <h3 id="commentPostTitle"></h3>
+            <div id="commentsList" style="max-height: 300px; overflow-y: auto; margin: 1rem 0;"></div>
+            <div class="comment-form">
+                <h4><i class="fas fa-comment-dots"></i> បន្ថែមមតិយោបល់</h4>
+                <textarea id="commentText" class="form-textarea" rows="3" placeholder="សរសេរមតិយោបល់របស់អ្នកនៅទីនេះ..."></textarea>
+                <button class="btn btn-primary" onclick="submitComment()">
+                    <i class="fas fa-paper-plane"></i> ផ្ញើមតិ
+                </button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" onclick="closeCommentModal()">បិទ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle"></h3>
+            <p id="modalContent" style="line-height:1.8;"></p>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="closeModal()">បិទ</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ponleu ICT. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let currentPostId = null;
+        let currentPost = null;
+        
+        function toggleMobileMenu() { document.getElementById('navLinks').classList.toggle('show'); }
+        
+        function openModal(post) {
+            document.getElementById('modalTitle').innerText = post.title;
+            document.getElementById('modalContent').innerHTML = post.content;
+            document.getElementById('postModal').style.display = 'flex';
+            DB.incrementPostViews(post.id);
+        }
+        
+        function closeModal() { document.getElementById('postModal').style.display = 'none'; }
+        
+        function openCommentModal(postId, postTitle) {
+            currentPostId = postId;
+            document.getElementById('commentPostTitle').innerHTML = `<i class="fas fa-comments"></i> មតិយោបល់លើ៖ ${escapeHtml(postTitle)}`;
+            loadComments(postId);
+            document.getElementById('commentModal').style.display = 'flex';
+        }
+        
+        function closeCommentModal() {
+            document.getElementById('commentModal').style.display = 'none';
+            currentPostId = null;
+        }
+        
+        function loadComments(postId) {
+            const comments = DB.getCommentsByPost(postId);
+            const container = document.getElementById('commentsList');
+            
+            if (comments.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--gray-500);">មិនទាន់មានមតិយោបល់នៅឡើយទេ<br>សូមចាប់ផ្តើមបញ្ចេញមតិ!</p>';
+                return;
+            }
+            
+            container.innerHTML = comments.map(comment => `
+                <div class="comment-item">
+                    <div>
+                        <span class="comment-author"><i class="fas fa-user-circle"></i> ${escapeHtml(comment.userName)}</span>
+                        <span class="comment-date">${formatDateTime(comment.date)}</span>
+                    </div>
+                    <div class="comment-content">${escapeHtml(comment.content)}</div>
+                </div>
+            `).join('');
+        }
+        
+        function submitComment() {
+            const content = document.getElementById('commentText').value.trim();
+            const user = DB.getCurrentUser();
+            
+            if (!content) {
+                showToast('សូមបញ្ចូលមតិយោបល់', 'error');
+                return;
+            }
+            
+            const commentData = {
+                postId: currentPostId,
+                content: content,
+                userId: user ? user.id : null,
+                userName: user ? user.name : 'ភ្ញៀវ'
+            };
+            
+            DB.createComment(commentData);
+            
+            showToast(user ? 'មតិយោបល់របស់អ្នកត្រូវបានបោះពុម្ពភ្លាមៗ!' : 'មតិយោបល់របស់អ្នកកំពុងរង់ចាំការអនុម័ត');
+            
+            document.getElementById('commentText').value = '';
+            loadComments(currentPostId);
+        }
+        
+        function loadSharing() {
+            const shares = DB.getPostsByType('sharing');
+            const container = document.getElementById('sharingList');
+            
+            if (shares.length === 0) {
+                container.innerHTML = '<p style="text-align:center;">មិនទាន់មានអត្ថបទចែករំលែកនៅឡើយទេ</p>';
+                return;
+            }
+            
+            container.innerHTML = shares.map(post => `
+                <div class="card">
+                    ${post.image ? `<img src="${post.image}" class="card-img" alt="${post.title}">` : 
+                        `<div style="background:linear-gradient(135deg,var(--warning),var(--accent-dark)); height:220px; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-share-alt" style="font-size:3rem; color:white;"></i>
+                        </div>`}
+                    <div class="card-content">
+                        <h3 class="card-title">${escapeHtml(post.title)}</h3>
+                        <div class="card-date"><i class="far fa-calendar-alt"></i> ${formatDate(post.date)} • <i class="fas fa-eye"></i> ${post.views || 0} ដង</div>
+                        <p class="card-text">${escapeHtml(post.excerpt)}</p>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick='openModal(${JSON.stringify(post).replace(/'/g, "&#39;")})'>
+                                <i class="fas fa-book-open"></i> អានបន្ថែម
+                            </button>
+                            <button class="btn btn-outline" onclick="openCommentModal(${post.id}, '${post.title.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-comment"></i> មតិ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        loadSharing();
+        updateNavigation();
+    </script>
+</body>
+</html>

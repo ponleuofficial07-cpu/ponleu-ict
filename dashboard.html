@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Ponleu ICT Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3>Ponleu <span style="color:var(--accent);">ICT</span></h3>
+                <p style="font-size:0.8rem; opacity:0.8;">Admin Panel</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="posts.html"><i class="fas fa-newspaper"></i> គ្រប់គ្រងអត្ថបទ</a></li>
+                <li><a href="comments.html"><i class="fas fa-comments"></i> គ្រប់គ្រងមតិ</a></li>
+                <li><a href="images.html"><i class="fas fa-images"></i> គ្រប់គ្រងរូបភាព</a></li>
+                <li><a href="users.html"><i class="fas fa-users"></i> គ្រប់គ្រងអ្នកប្រើ</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h1><i class="fas fa-tachometer-alt"></i> ផ្ទាំងគ្រប់គ្រង</h1>
+            <p style="margin-bottom: 2rem; color: var(--gray-600);">ស្វាគមន៍មកកាន់ទំព័រគ្រប់គ្រង, <span id="adminName" style="font-weight:600;"></span>!</p>
+            
+            <div class="stats-grid" id="statsGrid"></div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div class="card">
+                    <div class="card-content">
+                        <h3><i class="fas fa-chart-pie"></i> ស្ថិតិអត្ថបទតាមប្រភេទ</h3>
+                        <canvas id="postsChart" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-content">
+                        <h3><i class="fas fa-clock"></i> សកម្មភាពថ្មីៗ</h3>
+                        <div id="recentActivities" style="max-height: 300px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 2rem;">
+                <div class="card-content">
+                    <h3><i class="fas fa-chart-line"></i> ស្ថិតិចរាចរណ៍ប្រចាំខែ</h3>
+                    <canvas id="trafficChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireAdmin()) { throw new Error('Unauthorized'); }
+        
+        const user = DB.getCurrentUser();
+        document.getElementById('adminName').innerText = user.name;
+        
+        function loadStats() {
+            const stats = DB.getStats();
+            
+            const statsData = [
+                { icon: 'fa-newspaper', label: 'អត្ថបទសរុប', value: stats.totalPosts, color: 'var(--primary)' },
+                { icon: 'fa-check-circle', label: 'បានបោះពុម្ព', value: stats.publishedPosts, color: 'var(--success)' },
+                { icon: 'fa-comments', label: 'មតិសរុប', value: stats.totalComments, color: 'var(--warning)' },
+                { icon: 'fa-clock', label: 'មតិរង់ចាំ', value: stats.pendingComments, color: 'var(--danger)' },
+                { icon: 'fa-users', label: 'អ្នកប្រើប្រាស់', value: stats.totalUsers, color: 'var(--info)' },
+                { icon: 'fa-eye', label: 'ចំនួនទស្សនា', value: stats.totalViews, color: 'var(--secondary)' }
+            ];
+            
+            document.getElementById('statsGrid').innerHTML = statsData.map(stat => `
+                <div class="stat-card">
+                    <i class="fas ${stat.icon}" style="font-size:2rem; color:${stat.color}; margin-bottom:0.5rem;"></i>
+                    <h3>${stat.label}</h3>
+                    <div class="number">${stat.value.toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+        
+        function loadCharts() {
+            const posts = DB.getPosts();
+            const programsCount = posts.filter(p => p.type === 'programs').length;
+            const sharingCount = posts.filter(p => p.type === 'sharing').length;
+            
+            const ctx = document.getElementById('postsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['កម្មវិធី', 'ចែករំលែក'],
+                    datasets: [{
+                        data: [programsCount, sharingCount],
+                        backgroundColor: ['var(--primary)', 'var(--warning)'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+            
+            // Monthly traffic simulation
+            const months = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា'];
+            const views = [1250, 1890, 2100, 2450, 2980, 3450];
+            
+            const ctx2 = document.getElementById('trafficChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'ចំនួនអ្នកទស្សនា',
+                        data: views,
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(30,60,114,0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+        
+        function loadRecentActivities() {
+            const comments = DB.getAllCommentsWithDetails().slice(-5).reverse();
+            const container = document.getElementById('recentActivities');
+            
+            if (comments.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--gray-500);">មិនទាន់មានសកម្មភាពថ្មីៗទេ</p>';
+                return;
+            }
+            
+            container.innerHTML = comments.map(comment => `
+                <div style="padding:0.75rem 0; border-bottom:1px solid var(--gray-200);">
+                    <div>
+                        <i class="fas fa-comment" style="color:var(--warning); margin-right:0.5rem;"></i>
+                        <strong>${escapeHtml(comment.userName)}</strong>
+                        <span class="badge ${comment.status === 'pending' ? 'badge-warning' : 'badge-success'}" style="margin-left:0.5rem;">
+                            ${comment.status === 'pending' ? 'រង់ចាំ' : 'បានអនុម័ត'}
+                        </span>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--gray-600); margin-top:0.25rem;">
+                        លើអត្ថបទ: "${escapeHtml(comment.postTitle)}"
+                    </div>
+                    <div style="font-size:0.7rem; color:var(--gray-500); margin-top:0.25rem;">
+                        ${formatDateTime(comment.date)}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        loadStats();
+        loadCharts();
+        loadRecentActivities();
+    </script>
+</body>
+</html>

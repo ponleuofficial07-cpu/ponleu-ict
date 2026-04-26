@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រវត្តិរូប - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">Ponleu <span>ICT</span></div>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">ទំព័រដើម</a></li>
+                <li><a href="designer.html">អ្នករចនា</a></li>
+                <li><a href="programs.html">កម្មវិធី</a></li>
+                <li><a href="sharing.html">ចែករំលែក</a></li>
+                <li><a href="about.html">អំពីយើង</a></li>
+                <li class="user-menu">
+                    <a href="#"><i class="fas fa-user-circle"></i> <span id="userName"></span> <i class="fas fa-chevron-down"></i></a>
+                    <div class="user-dropdown">
+                        <a href="profile.html"><i class="fas fa-id-card"></i> ប្រវត្តិរូប</a>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a>
+                    </div>
+                </li>
+                <li id="adminLink" style="display:none;"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Admin</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem;"><i class="fas fa-id-card"></i> ប្រវត្តិរូបរបស់ខ្ញុំ</h1>
+        
+        <div class="profile-header" id="profileHeader"></div>
+        
+        <div class="card">
+            <div class="card-content">
+                <h3 style="margin-bottom: 1rem;"><i class="fas fa-edit"></i> កែប្រែព័ត៌មាន</h3>
+                <form onsubmit="updateProfile(event)">
+                    <div class="form-group">
+                        <label class="form-label">ឈ្មោះពេញ</label>
+                        <input type="text" id="profileName" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">អ៊ីមែល</label>
+                        <input type="email" id="profileEmail" class="form-input" disabled style="background:var(--gray-100);">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">ជីវប្រវត្តិសង្ខេប</label>
+                        <textarea id="profileBio" class="form-textarea" rows="4" placeholder="ប្រាប់អំពីខ្លួនអ្នក..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">ពាក្យសម្ងាត់ថ្មី (ទុកចាត់ទុកជាមោឃៈ ប្រសិនបើមិនចង់ប្តូរ)</label>
+                        <input type="password" id="newPassword" class="form-input" placeholder="ពាក្យសម្ងាត់ថ្មី">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> រក្សាទុក</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-content">
+                <h3 style="margin-bottom: 1rem;"><i class="fas fa-chart-line"></i> សកម្មភាពរបស់ខ្ញុំ</h3>
+                <div id="userActivity"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ponleu ICT. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Unauthorized');
+        
+        let currentUser = DB.getCurrentUser();
+        
+        function toggleMobileMenu() {
+            document.getElementById('navLinks').classList.toggle('show');
+        }
+        
+        function loadProfile() {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileEmail').value = currentUser.email;
+            document.getElementById('profileBio').value = currentUser.bio || '';
+            
+            document.getElementById('profileHeader').innerHTML = `
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-info">
+                    <h2>${escapeHtml(currentUser.name)}</h2>
+                    <p><i class="fas fa-envelope"></i> ${escapeHtml(currentUser.email)}</p>
+                    <p><i class="fas fa-calendar-alt"></i> ចូលរួមនៅ ${formatDate(currentUser.createdAt)}</p>
+                    <p><span class="badge badge-info">${currentUser.role === 'admin' ? 'អ្នកគ្រប់គ្រង' : 'សមាជិក'}</span></p>
+                </div>
+            `;
+        }
+        
+        function updateProfile(event) {
+            event.preventDefault();
+            
+            const updates = {
+                name: document.getElementById('profileName').value.trim(),
+                bio: document.getElementById('profileBio').value
+            };
+            
+            const newPassword = document.getElementById('newPassword').value;
+            if (newPassword) {
+                if (newPassword.length < 6) {
+                    showToast('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៦ តួអក្សរ', 'error');
+                    return;
+                }
+                updates.password = newPassword;
+            }
+            
+            DB.updateUser(currentUser.id, updates);
+            currentUser = DB.getCurrentUser();
+            DB.setSession(currentUser);
+            showToast('បានរក្សាទុកព័ត៌មានដោយជោគជ័យ');
+            loadProfile();
+        }
+        
+        function loadUserActivity() {
+            const userPosts = DB.getPostsByAuthor(currentUser.id);
+            const allComments = DB.getComments();
+            const userComments = allComments.filter(c => c.userId === currentUser.id);
+            
+            const activityHtml = `
+                <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="stat-card">
+                        <i class="fas fa-newspaper" style="font-size:2rem; color:var(--primary);"></i>
+                        <h3>អត្ថបទរបស់ខ្ញុំ</h3>
+                        <div class="number">${userPosts.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-comments" style="font-size:2rem; color:var(--warning);"></i>
+                        <h3>មតិរបស់ខ្ញុំ</h3>
+                        <div class="number">${userComments.length}</div>
+                    </div>
+                </div>
+                <h4 style="margin: 1rem 0 0.5rem;">អត្ថបទដែលខ្ញុំបានសរសេរ</h4>
+                ${userPosts.length === 0 ? '<p>មិនទាន់មានអត្ថបទនៅឡើយទេ</p>' : 
+                    userPosts.map(post => `
+                        <div style="padding:0.75rem 0; border-bottom:1px solid var(--gray-200);">
+                            <strong>${escapeHtml(post.title)}</strong>
+                            <span class="badge ${post.status === 'published' ? 'badge-success' : 'badge-warning'}" style="margin-left:0.5rem;">
+                                ${post.status === 'published' ? 'បានបោះពុម្ព' : 'សេចក្តីព្រាង'}
+                            </span>
+                            <div style="font-size:0.8rem; color:var(--gray-500); margin-top:0.25rem;">
+                                <i class="far fa-calendar-alt"></i> ${formatDate(post.date)} • 
+                                <i class="fas fa-eye"></i> ${post.views || 0} ដង
+                            </div>
+                        </div>
+                    `).join('')
+                }
+            `;
+            
+            document.getElementById('userActivity').innerHTML = activityHtml;
+        }
+        
+        function updateAdminLink() {
+            if (DB.isAdmin()) {
+                document.getElementById('adminLink').style.display = 'list-item';
+            }
+        }
+        
+        loadProfile();
+        loadUserActivity();
+        updateAdminLink();
+        updateNavigation();
+    </script>
+</body>
+</html>

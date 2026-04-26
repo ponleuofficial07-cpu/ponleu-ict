@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>គ្រប់គ្រងមតិ - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h3>Ponleu <span style="color:var(--accent);">ICT</span></h3><p style="font-size:0.8rem;">Admin Panel</p></div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="posts.html"><i class="fas fa-newspaper"></i> គ្រប់គ្រងអត្ថបទ</a></li>
+                <li><a href="comments.html" class="active"><i class="fas fa-comments"></i> គ្រប់គ្រងមតិ</a></li>
+                <li><a href="images.html"><i class="fas fa-images"></i> គ្រប់គ្រងរូបភាព</a></li>
+                <li><a href="users.html"><i class="fas fa-users"></i> គ្រប់គ្រងអ្នកប្រើ</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <h1><i class="fas fa-comments"></i> គ្រប់គ្រងមតិយោបល់</h1>
+            
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-content">
+                    <h3><i class="fas fa-clock"></i> មតិរង់ចាំអនុម័ត</h3>
+                    <div id="pendingComments"></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-content">
+                    <h3><i class="fas fa-list"></i> មតិទាំងអស់</h3>
+                    <div id="allComments"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireAdmin()) throw new Error('Unauthorized');
+        
+        function loadComments() {
+            const allComments = DB.getAllCommentsWithDetails().sort((a,b) => new Date(b.date) - new Date(a.date));
+            const pending = allComments.filter(c => c.status === 'pending');
+            
+            document.getElementById('pendingComments').innerHTML = pending.length === 0 ? 
+                '<p style="text-align:center; color:var(--gray-500); padding:1rem;">គ្មានមតិរង់ចាំអនុម័តទេ</p>' :
+                pending.map(comment => `
+                    <div style="padding:1rem; border-bottom:1px solid var(--gray-200);">
+                        <div>
+                            <strong><i class="fas fa-user-circle"></i> ${escapeHtml(comment.userName)}</strong>
+                            <span class="badge badge-warning">រង់ចាំ</span>
+                        </div>
+                        <div style="margin:0.5rem 0; color:var(--gray-600);">${escapeHtml(comment.content)}</div>
+                        <div style="font-size:0.8rem; color:var(--gray-500);">
+                            <i class="fas fa-newspaper"></i> លើអត្ថបទ: "${escapeHtml(comment.postTitle)}"
+                        </div>
+                        <div style="font-size:0.7rem; color:var(--gray-500); margin-top:0.25rem;">
+                            ${formatDateTime(comment.date)}
+                        </div>
+                        <div style="margin-top:0.75rem;">
+                            <button class="btn btn-primary" style="padding:0.3rem 0.8rem; margin-right:0.5rem;" onclick="approveComment(${comment.id})">
+                                <i class="fas fa-check"></i> អនុម័ត
+                            </button>
+                            <button class="btn btn-danger" style="padding:0.3rem 0.8rem;" onclick="deleteComment(${comment.id})">
+                                <i class="fas fa-trash"></i> លុប
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            
+            document.getElementById('allComments').innerHTML = allComments.length === 0 ?
+                '<p style="text-align:center; color:var(--gray-500); padding:1rem;">មិនទាន់មានមតិយោបល់ទេ</p>' :
+                allComments.map(comment => `
+                    <div style="padding:1rem; border-bottom:1px solid var(--gray-200);">
+                        <div>
+                            <strong><i class="fas fa-user-circle"></i> ${escapeHtml(comment.userName)}</strong>
+                            <span class="badge ${comment.status === 'pending' ? 'badge-warning' : 'badge-success'}">
+                                ${comment.status === 'pending' ? 'រង់ចាំ' : 'បានអនុម័ត'}
+                            </span>
+                        </div>
+                        <div style="margin:0.5rem 0; color:var(--gray-600);">${escapeHtml(comment.content)}</div>
+                        <div style="font-size:0.8rem; color:var(--gray-500);">
+                            <i class="fas fa-newspaper"></i> ${escapeHtml(comment.postTitle)}
+                        </div>
+                        <div style="font-size:0.7rem; color:var(--gray-500); margin-top:0.25rem;">
+                            ${formatDateTime(comment.date)}
+                        </div>
+                        <div style="margin-top:0.75rem;">
+                            ${comment.status !== 'approved' ? 
+                                `<button class="btn btn-primary" style="padding:0.3rem 0.8rem; margin-right:0.5rem;" onclick="approveComment(${comment.id})">
+                                    <i class="fas fa-check"></i> អនុម័ត
+                                </button>` : ''}
+                            <button class="btn btn-danger" style="padding:0.3rem 0.8rem;" onclick="deleteComment(${comment.id})">
+                                <i class="fas fa-trash"></i> លុប
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+        
+        function approveComment(id) {
+            DB.updateCommentStatus(id, 'approved');
+            showToast('បានអនុម័តមតិយោបល់ដោយជោគជ័យ');
+            loadComments();
+        }
+        
+        function deleteComment(id) {
+            if (confirm('តើអ្នកពិតជាចង់លុបមតិនេះមែនទេ?')) {
+                DB.deleteComment(id);
+                showToast('បានលុបមតិយោបល់ដោយជោគជ័យ');
+                loadComments();
+            }
+        }
+        
+        loadComments();
+    </script>
+</body>
+</html>

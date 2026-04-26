@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>អំពីយើង - Ponleu ICT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">Ponleu <span>ICT</span></div>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">ទំព័រដើម</a></li>
+                <li><a href="designer.html">អ្នករចនា</a></li>
+                <li><a href="programs.html">កម្មវិធី</a></li>
+                <li><a href="sharing.html">ចែករំលែក</a></li>
+                <li><a href="about.html">អំពីយើង</a></li>
+                <li id="authLink"><a href="login.html"><i class="fas fa-user"></i> ចូលប្រព័ន្ធ</a></li>
+                <li class="user-menu" id="userMenu" style="display:none;">
+                    <a href="#"><i class="fas fa-user-circle"></i> <span id="userName"></span> <i class="fas fa-chevron-down"></i></a>
+                    <div class="user-dropdown">
+                        <a href="profile.html"><i class="fas fa-id-card"></i> ប្រវត្តិរូប</a>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ចាកចេញ</a>
+                    </div>
+                </li>
+                <li id="adminLink" style="display:none;"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Admin</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem;"><i class="fas fa-info-circle"></i> អំពី Ponleu ICT</h1>
+        
+        <div class="card">
+            <div class="card-content">
+                <h2><i class="fas fa-bullseye"></i> បេសកកម្មរបស់យើង</h2>
+                <p style="line-height:1.8; margin:1rem 0;">
+                    Ponleu ICT ត្រូវបានបង្កើតឡើងក្នុងគោលបំណងផ្តល់នូវការបណ្តុះបណ្តាល និងចែករំលែកចំណេះដឹងផ្នែកបច្ចេកវិទ្យាព័ត៌មាន និងទំនាក់ទំនងប្រកបដោយគុណភាពខ្ពស់ដល់យុវជនកម្ពុជា។
+                </p>
+                <p style="line-height:1.8; margin:1rem 0;">
+                    យើងជឿជាក់ថាបច្ចេកវិទ្យាគឺជាគន្លឹះនៃការអភិវឌ្ឍន៍ប្រទេសជាតិ ហើយយុវជនគឺជាធនធានដ៏សំខាន់បំផុត។
+                </p>
+            </div>
+        </div>
+        
+        <div class="grid" style="margin-top: 2rem;">
+            <div class="card">
+                <div class="card-content" style="text-align:center;">
+                    <i class="fas fa-graduation-cap" style="font-size:3rem; color:var(--primary);"></i>
+                    <h3 style="margin:0.5rem 0;">កម្មវិធីបណ្តុះបណ្តាល</h3>
+                    <p>ផ្តល់ជូននូវវគ្គបណ្តុះបណ្តាលជាច្រើនមុខទំនើបៗ</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-content" style="text-align:center;">
+                    <i class="fas fa-users" style="font-size:3rem; color:var(--warning);"></i>
+                    <h3 style="margin:0.5rem 0;">សហគមន៍អ្នកចូលចិត្តបច្ចេកវិទ្យា</h3>
+                    <p>បង្កើតបណ្តាញភ្ជាប់រវាងអ្នកជំនាញ និងអ្នកសិក្សា</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-content" style="text-align:center;">
+                    <i class="fas fa-handshake" style="font-size:3rem; color:var(--success);"></i>
+                    <h3 style="margin:0.5rem 0;">ភាពជាដៃគូ</h3>
+                    <p>សហការជាមួយក្រុមហ៊ុន និងស្ថាប័ននានាក្នុងវិស័យ ICT</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-content">
+                <h2><i class="fas fa-address-card"></i> ទំនាក់ទំនងមកកាន់យើង</h2>
+                <div style="margin-top: 1rem; display: grid; gap: 0.75rem;">
+                    <p><i class="fas fa-map-marker-alt" style="width: 30px; color:var(--primary);"></i> អាសយដ្ឋាន: ផ្លូវជាតិលេខ៥, ភ្នំពេញ, កម្ពុជា</p>
+                    <p><i class="fas fa-phone" style="width: 30px; color:var(--primary);"></i> ទូរស័ព្ទ: 023 888 999</p>
+                    <p><i class="fas fa-envelope" style="width: 30px; color:var(--primary);"></i> អ៊ីមែល: info@ponleuict.com</p>
+                    <p><i class="fab fa-facebook" style="width: 30px; color:var(--primary);"></i> Facebook: @ponleuict</p>
+                    <p><i class="fab fa-telegram" style="width: 30px; color:var(--primary);"></i> Telegram: t.me/ponleuict</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Ponleu ICT. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script>
+        function toggleMobileMenu() { document.getElementById('navLinks').classList.toggle('show'); }
+        updateNavigation();
+    </script>
+</body>
+</html>
